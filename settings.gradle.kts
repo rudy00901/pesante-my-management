@@ -1,11 +1,6 @@
 pluginManagement {
     repositories {
-        // KSP 플러그인은 google()이 아니라 Maven Central에서 찾게
-        google {
-            content {
-                excludeGroupByRegex("com\\.google\\.devtools.*")
-            }
-        }
+        google()
         mavenCentral()
         gradlePluginPortal()
     }

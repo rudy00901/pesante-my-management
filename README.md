@@ -1,18 +1,43 @@
-# PESANTE 내 운동 기록 (안드로이드 앱)
+# PESANTE 내 운동 기록 (안드로이드 앱 + PC 서버)
 
-혼자 쓰는 안드로이드 운동 기록 앱입니다. **3대 기록**(스쿼트 · 벤치프레스 · 데드리프트)과 **일일 훈련 일지**를 남깁니다.
-기록은 휴대폰 안(Room DB)에 저장되어 서버나 인터넷 없이 헬스장에서 바로 쓸 수 있습니다.
-디자인 색과 1RM 공식은 PESANTE 회원 관리(`pesante user management`)와 같습니다.
+혼자 쓰는 운동 기록 앱입니다. **3대 기록**(스쿼트 · 벤치프레스 · 데드리프트)과 **일일 훈련 일지**를 남깁니다.
+기록은 **PC의 운동 기록 서버**(`server/`, Node.js + SQLite)에 저장되고, 안드로이드 앱은 그 서버와 통신합니다.
+PC 브라우저로 같은 서버 주소를 열면 웹 화면에서도 같은 기록을 보고 고칠 수 있습니다.
+구조와 디자인 색, 1RM 공식은 PESANTE 회원 관리(`pesante user management`)와 같습니다.
 
-- Kotlin · Jetpack Compose (Material 3) · Room · Navigation Compose
-- 최소 안드로이드 8.0 (API 26), 대상 API 35
+- 앱: Kotlin · Jetpack Compose (Material 3) · Navigation Compose, 최소 안드로이드 8.0 (API 26)
+- 서버: Node.js 22.13 이상, 따로 설치할 npm 패키지 없음 (내장 SQLite)
 
-## 설치 (APK 받기)
+## 1. PC 서버 켜기
 
-1. 이 저장소의 **Actions → Android 빌드** → 가장 최근 실행 → 아래 **Artifacts**의 `pesante-training-apk`를 내려받아 압축을 풉니다.
-   - `app-debug.apk` 또는 `app-release.apk` (둘 다 바로 설치 가능. 개인용이라 release도 디버그 키로 서명)
+```
+cd server
+npm start          (또는 server/start.bat 더블클릭)
+```
+
+창에 접속 주소가 나옵니다. 기본 포트는 **3100** (회원 관리 서버의 3000과 겹치지 않게).
+
+```
+- 이 PC:            http://localhost:3100/
+- 휴대폰(같은 Wi-Fi): http://192.168.0.xxx:3100/
+```
+
+- 처음 실행할 때 Windows 방화벽 창이 뜨면 "개인 네트워크"에 체크하고 허용하세요.
+- 밖에서도 쓰려면 회원 관리처럼 Tailscale Funnel로 3100번 포트를 열고 그 https 주소를 앱에 넣으면 됩니다.
+- 데이터: `server/data/training.db`, 매일 `server/data/backups/`에 자동 백업 (최근 30개)
+- 다른 포트: PowerShell에서 `$env:PORT=8080; node server.js`
+
+## 2. 앱 설치 (APK 받기)
+
+1. 이 저장소의 **Actions → 빌드** → 가장 최근 실행 → 아래 **Artifacts**의 `pesante-training-apk`를 내려받아 압축을 풉니다.
+   (`app-debug.apk` 또는 `app-release.apk`, 둘 다 바로 설치 가능. 개인용이라 release도 디버그 키로 서명)
 2. 휴대폰으로 APK를 옮겨 열고, "출처를 알 수 없는 앱 설치"를 허용하면 설치됩니다.
-3. 새 버전도 같은 방법으로 설치하면 기록은 그대로 남습니다. (같은 PC/CI에서 만든 APK끼리만 덮어쓰기 가능 — 서명 키가 달라지면 백업 후 지우고 설치)
+3. 앱을 열면 **서버 주소**(예: `http://192.168.0.10:3100`)를 넣고, 처음이면 **비밀번호(8자 이상)를 정합니다.**
+   이후 이 비밀번호로 앱과 PC 웹 화면에서 들어갑니다. 서버 주소는 앱 **설정 → 서버 → 주소 바꾸기**에서 바꿉니다.
+4. 앱을 다시 열 때마다 서버에서 새로 받아 오므로 PC 웹 화면에서 고친 기록도 바로 보입니다. 서버에 닿지 않으면 안내 화면이 나옵니다.
+
+> 앱 코드를 고치면 APK를 다시 빌드해 설치해야 합니다 (기록은 서버에 있으므로 그대로).
+> 서버 화면(`server/public/`)은 웹이라 새로고침만 하면 바로 바뀝니다.
 
 Android Studio로 직접 빌드하려면 이 폴더를 열고 ▶ 실행, 또는 `./gradlew assembleDebug`.
 
@@ -50,9 +75,9 @@ Android Studio로 직접 빌드하려면 이 폴더를 열고 ▶ 실행, 또는
 
 ### 설정
 - 화면 모드(자동 · 라이트 · 다크)
-- **백업 만들기 / 되돌리기**: JSON 파일로 저장(다운로드 폴더, 구글 드라이브 등). 되돌리기는 지금 기록을 지우고 파일 내용으로 바꿈
-  (파일에 잘못된 줄이 하나라도 있으면 아무것도 바꾸지 않음). 웹 버전에서 내보낸 백업 파일도 그대로 읽음
-- 안드로이드 자동 백업(구글 계정)에도 DB가 포함됨
+- **서버**: 지금 서버 주소, 새로고침, 주소 바꾸기, 로그아웃
+- **백업 만들기 / 되돌리기**: 서버의 기록을 JSON 파일로 저장(다운로드 폴더, 구글 드라이브 등). 되돌리기는 서버의 기록을 지우고 파일 내용으로 바꿈
+  (파일에 잘못된 줄이 하나라도 있으면 아무것도 바꾸지 않음). PC 웹 화면의 백업 파일과 같은 형식
 
 ## 파일 구조
 
@@ -63,12 +88,27 @@ app/src/main/java/com/pesante/training/
   domain/Calc.kt           계산: 추정 1RM, 횟수별 중량, 3대 요약, PR, 볼륨 (순수 Kotlin)
   domain/Validation.kt     입력 검사, 같은 날짜 합치기
   domain/Exercises.kt      기본 종목 목록
-  data/                    Room DB(records, workouts), 저장소, 백업 JSON 형식
+  data/                    서버 통신(ServerApi), 저장소, API JSON 형식
   ui/theme/Theme.kt        색 (회원 관리 style.css와 같은 값, 라이트/다크)
   ui/components/           카드·칸·입력칸, 꺾은선 그래프
   ui/screens/              홈 · 3대 기록 · 훈련 일지 · 훈련 기록 쓰기 · 설정
 app/src/test/              단위 테스트 (./gradlew testDebugUnitTest)
-.github/workflows/android.yml  push·PR마다 테스트 + APK 빌드
+server/server.js          PC 서버 (API + 웹 화면 + DB + 로그인)
+server/public/            PC 웹 화면 (브라우저용)
+server/test/              서버 자동 테스트 (cd server && npm test)
+.github/workflows/android.yml  push·PR마다 서버 테스트 + 앱 테스트 + APK 빌드
 ```
 
-> 처음 만든 웹 버전(Node.js 서버 + 설치형 웹앱)은 커밋 `7fd21f4`에 남아 있습니다.
+## 서버 API
+
+모두 로그인 필요 (`/api/auth/*` 제외). 로그인하면 `sid` 쿠키를 받고, 요청마다 보냅니다.
+
+| 메서드 | 주소 | 설명 |
+|---|---|---|
+| GET | `/api/auth/status` | 비밀번호 설정 여부 · 로그인 여부 |
+| POST | `/api/auth/setup` · `/login` · `/logout` · `/password` | 비밀번호 정하기 · 로그인 · 로그아웃 · 변경 |
+| GET / POST | `/api/records` | 3대 측정 기록 목록 / 추가(같은 날짜는 합침) |
+| PUT / DELETE | `/api/records/:id` | 수정 / 삭제 |
+| GET | `/api/workouts?month=YYYY-MM` · `?limit=` | 그달 훈련 / 최근 n개 |
+| GET / POST / PUT / DELETE | `/api/workouts[/:id]` | 훈련 기록 |
+| GET / POST | `/api/export` · `/api/import` | 백업 내보내기 / 되돌리기 |

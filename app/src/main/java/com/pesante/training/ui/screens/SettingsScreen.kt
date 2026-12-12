@@ -43,7 +43,7 @@ fun SettingsScreen(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> U
     val p = LocalP.current
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var pending by remember { mutableStateOf<BackupFile?>(null) }
+    var pending by remember { mutableStateOf<Pair<BackupFile, String>?>(null) }
 
     // 백업 파일 만들기: 저장할 곳(다운로드 폴더, 구글 드라이브 등)을 고르면 JSON을 씀
     val exporter = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
@@ -63,7 +63,7 @@ fun SettingsScreen(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> U
                 withContext(Dispatchers.IO) { ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) } }
             } catch (e: Exception) { null }
             if (text == null) { vm.say("파일을 열 수 없습니다."); return@launch }
-            pending = vm.parseBackup(text)
+            pending = vm.parseBackup(text)?.let { it to text }
         }
     }
 
@@ -80,9 +80,23 @@ fun SettingsScreen(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> U
             }
         }
 
+        SectionTitle("서버")
+        PCard {
+            Sub("기록은 PC의 운동 기록 서버에 저장됩니다. PC 브라우저에서 같은 주소로 열면 웹 화면에서도 보고 고칠 수 있습니다.")
+            Spacer(Modifier.height(8.dp))
+            Text(vm.api.baseUrl, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Spacer(Modifier.height(12.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton({ vm.run({ vm.repo.refresh() }) { vm.say("새로 받아 왔습니다.") } }, Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) { Text("새로고침") }
+                OutlinedButton({ vm.changeServer() }, Modifier.weight(1f).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) { Text("주소 바꾸기") }
+            }
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton({ vm.logout() }, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp)) { Text("로그아웃") }
+        }
+
         SectionTitle("백업")
         PCard {
-            Sub("기록은 이 휴대폰 안에만 저장됩니다. 휴대폰을 바꾸거나 앱을 지우기 전에 백업 파일을 만들어 두세요. (웹 버전 백업 파일과 같은 형식)")
+            Sub("서버(PC)에는 매일 자동으로 data/backups/에 백업됩니다. 따로 보관하려면 백업 파일을 만들어 두세요.")
             Spacer(Modifier.height(12.dp))
             Sub("지금 기록: 3대 측정 ${counts.first}개 · 훈련 ${counts.second}개", color = p.muted)
             Spacer(Modifier.height(12.dp))
@@ -94,13 +108,13 @@ fun SettingsScreen(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> U
 
         SectionTitle("정보")
         PCard {
-            Sub("PESANTE 내 운동 기록 1.0")
+            Sub("PESANTE 내 운동 기록 1.1")
             Sub("1RM 환산: Wmax = W0 × (1 + 0.025 × n) — PESANTE 회원 관리와 같은 공식", color = p.muted)
         }
         Spacer(Modifier.height(32.dp))
     }
 
-    pending?.let { f ->
+    pending?.let { (f, text) ->
         ConfirmDialog(
             "백업 파일로 되돌릴까요?",
             "지금 기록은 모두 지워지고 파일 내용(측정 기록 ${f.records.size}개, 훈련 ${f.workouts.size}개)으로 바뀝니다.",
@@ -108,7 +122,7 @@ fun SettingsScreen(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> U
             onDismiss = { pending = null },
             okColor = p.danger,
         ) {
-            vm.run({ vm.repo.importBackup(f) }) { vm.say("되돌렸습니다. (측정 ${f.records.size}개, 훈련 ${f.workouts.size}개)") }
+            vm.run({ vm.repo.importBackup(text) }) { vm.say("되돌렸습니다. (측정 ${f.records.size}개, 훈련 ${f.workouts.size}개)") }
         }
     }
 }

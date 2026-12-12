@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -42,6 +43,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.pesante.training.ui.screens.ConnectScreen
 import com.pesante.training.ui.screens.EditorScreen
 import com.pesante.training.ui.screens.HomeScreen
 import com.pesante.training.ui.screens.LiftsScreen
@@ -88,6 +90,8 @@ private fun App(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> Unit
     val p = LocalP.current
     val nav = rememberNavController()
     val snack = remember { SnackbarHostState() }
+    val conn by vm.conn.collectAsStateWithLifecycle()
+    val busy by vm.busy.collectAsStateWithLifecycle()
     val records by vm.records.collectAsStateWithLifecycle()
     val workouts by vm.workouts.collectAsStateWithLifecycle()
     val entry by nav.currentBackStackEntryAsState()
@@ -96,6 +100,15 @@ private fun App(vm: AppViewModel, theme: ThemeMode, onTheme: (ThemeMode) -> Unit
     var addRecord by remember { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) { vm.messages.collect { snack.currentSnackbarData?.dismiss(); snack.showSnackbar(it) } }
+    // 앱으로 돌아올 때마다 서버에서 새로 받아 옴 (PC 웹 화면에서 바꾼 기록도 보이게)
+    LifecycleResumeEffect(Unit) { vm.refreshQuietly(); onPauseOrDispose { } }
+
+    if (conn != Conn.Ready) {
+        Scaffold(containerColor = p.page, snackbarHost = { SnackbarHost(snack) }) { pad ->
+            Box(Modifier.padding(pad)) { ConnectScreen(vm, conn, busy) }
+        }
+        return
+    }
 
     Scaffold(
         containerColor = p.page,

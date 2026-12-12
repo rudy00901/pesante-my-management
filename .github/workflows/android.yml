@@ -1,4 +1,4 @@
-name: Android 빌드
+name: 빌드
 
 on:
   push:
@@ -7,6 +7,19 @@ on:
   workflow_dispatch:
 
 jobs:
+  server:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: 서버 테스트
+        run: npm test
+
   build:
     runs-on: ubuntu-latest
     steps:

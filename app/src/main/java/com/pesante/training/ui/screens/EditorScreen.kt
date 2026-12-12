@@ -113,7 +113,7 @@ fun EditorScreen(
 
     LaunchedEffect(id) {
         if (id != null) {
-            val w = vm.repo.workout(id)
+            val w = runCatching { vm.repo.workout(id) }.getOrNull()
             if (w == null) { vm.say("훈련 기록을 찾을 수 없습니다."); onDone(null); return@LaunchedEffect }
             date = w.date; title = w.title ?: ""; comment = w.comment ?: ""
             items.clear()
