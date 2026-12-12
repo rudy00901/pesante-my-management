@@ -15,11 +15,11 @@ class OfflineException(message: String) : Exception(message)
 
 /**
  * PC 서버와 통신. 로그인 쿠키(sid)는 휴대폰에 저장해 두고 요청마다 보냄.
- * 주소 예: http://192.168.0.10:3100  또는 Tailscale https 주소
+ * 기본은 DEFAULT_SERVER. 설정에서 다른 주소(예: 같은 와이파이의 http://192.168.0.176:3101)로 바꿀 수 있음
  */
 class ServerApi(private val prefs: SharedPreferences) {
     var baseUrl: String
-        get() = prefs.getString("server_url", "") ?: ""
+        get() = prefs.getString("server_url", null)?.takeIf { it.isNotEmpty() } ?: DEFAULT_SERVER
         set(v) { prefs.edit().putString("server_url", normalize(v)).apply() }
 
     private var cookie: String?
@@ -64,6 +64,9 @@ class ServerApi(private val prefs: SharedPreferences) {
     }
 
     companion object {
+        /** 기본 서버: PC 서버를 Tailscale Funnel로 공개한 주소 (어느 네트워크에서나 접속, 휴대폰에 Tailscale 필요 없음) */
+        const val DEFAULT_SERVER = "https://pesante.tailffbac1.ts.net:10000"
+
         /** '192.168.0.10:3100' → 'http://192.168.0.10:3100' (끝의 / 제거) */
         fun normalize(v: String): String {
             val s = v.trim().trimEnd('/')

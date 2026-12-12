@@ -78,7 +78,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setServer(url: String) {
-        if (ServerApi.normalize(url) != api.baseUrl) api.clearLogin()
+        if (ServerApi.normalize(url).ifEmpty { ServerApi.DEFAULT_SERVER } != api.baseUrl) api.clearLogin()
         api.baseUrl = url
         check()
     }

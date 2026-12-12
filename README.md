@@ -23,7 +23,8 @@ npm start          (또는 server/start.bat 더블클릭)
 ```
 
 - 처음 실행할 때 Windows 방화벽 창이 뜨면 "개인 네트워크"에 체크하고 허용하세요.
-- 밖에서도 쓰려면 회원 관리처럼 Tailscale Funnel로 3100번 포트를 열고 그 https 주소를 앱에 넣으면 됩니다.
+- 지금 PC 설치: 바탕화면 `pesante my management`, 포트 **3101** (3100은 다른 서버가 사용 중),
+  Tailscale Funnel `10000 → 3101` 로 `https://pesante.tailffbac1.ts.net:10000` 공개 (끄기: `tailscale funnel --https=10000 off`)
 - 데이터: `server/data/training.db`, 매일 `server/data/backups/`에 자동 백업 (최근 30개)
 - 다른 포트: PowerShell에서 `$env:PORT=8080; node server.js`
 
@@ -32,7 +33,8 @@ npm start          (또는 server/start.bat 더블클릭)
 1. 이 저장소의 **Actions → 빌드** → 가장 최근 실행 → 아래 **Artifacts**의 `pesante-training-apk`를 내려받아 압축을 풉니다.
    (`app-debug.apk` 또는 `app-release.apk`, 둘 다 바로 설치 가능. 개인용이라 release도 디버그 키로 서명)
 2. 휴대폰으로 APK를 옮겨 열고, "출처를 알 수 없는 앱 설치"를 허용하면 설치됩니다.
-3. 앱을 열면 **서버 주소**(예: `http://192.168.0.10:3100`)를 넣고, 처음이면 **비밀번호(8자 이상)를 정합니다.**
+3. 앱은 기본으로 **`https://pesante.tailffbac1.ts.net:10000`**(PC 서버를 Tailscale Funnel로 공개한 주소)에 바로 연결합니다.
+   어느 네트워크에서나 되고, 휴대폰에 Tailscale은 필요 없습니다. 처음이면 **비밀번호(8자 이상)를 정합니다.**
    이후 이 비밀번호로 앱과 PC 웹 화면에서 들어갑니다. 서버 주소는 앱 **설정 → 서버 → 주소 바꾸기**에서 바꿉니다.
 4. 앱을 다시 열 때마다 서버에서 새로 받아 오므로 PC 웹 화면에서 고친 기록도 바로 보입니다. 서버에 닿지 않으면 안내 화면이 나옵니다.
 

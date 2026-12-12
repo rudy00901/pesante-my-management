@@ -73,9 +73,9 @@ private fun ServerForm(vm: AppViewModel) {
         url, { url = it.trim() }, label = { Text("서버 주소") }, placeholder = { Text("http://192.168.0.10:3100") },
         singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth(),
     )
-    Sub("같은 와이파이: http://PC주소:3100 · 밖에서: Tailscale https 주소", color = LocalP.current.muted, size = 12.sp)
+    Sub("기본 주소: ${com.pesante.training.data.ServerApi.DEFAULT_SERVER} (비우고 연결하면 기본 주소)", color = LocalP.current.muted, size = 12.sp)
     Button(
-        { if (url.removePrefix("http://").removePrefix("https://").isBlank()) vm.say("서버 주소를 입력해 주세요.") else vm.setServer(url) },
+        { vm.setServer(if (url.removePrefix("http://").removePrefix("https://").isBlank()) "" else url) },
         Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
     ) { Text("연결", fontWeight = FontWeight.Bold) }
 }
