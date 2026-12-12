@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 화면은 Compose가 그림. 앱이 뜨는 순간의 배경만 PESANTE 색으로 -->
+    <style name="Theme.PesanteTraining" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#F4F4F1</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>
