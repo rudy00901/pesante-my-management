@@ -1,0 +1,14 @@
+{
+  "name": "pesante-my-management",
+  "version": "1.0.0",
+  "description": "개인 운동 기록 (3대 기록 + 일일 훈련 일지) — 휴대폰에 앱으로 설치해서 사용",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
